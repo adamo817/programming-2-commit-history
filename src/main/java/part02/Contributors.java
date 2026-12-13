@@ -1,6 +1,9 @@
 package part02;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 
 public class Contributors {
@@ -24,13 +27,26 @@ public class Contributors {
     public Collection<String> getContributors(String commitLog) {
         // Like in the previous exercise, you need to return an instance of some class
         // that implements the Collection interface. The choice is yours.
-        return null;
+
+        Collection<String> contributors = new HashSet<>();
+
+        for (String line : commitLog.split("\\R")) {
+            if (line.startsWith("Commit ")) {
+                String[] parts = line.split(" by ", 2);
+                String username = parts[1].split(" \\(Parent:", 2)[0].trim();
+                contributors.add(username);
+            }
+        }
+
+        return contributors;
+
     }
 
     /**
      * This method groups the commit ids by contributor. The format of the input is
      * the same as in the previous exercises. The output of this method is a map
-     * where the keys are the usernames of the contributors in the log and the values
+     * where the keys are the usernames of the contributors in the log and the
+     * values
      * are collections of commit ids that belong to the specific contributor.
      * The order of the usernames and ids in the returned map is not important.
      *
@@ -48,6 +64,19 @@ public class Contributors {
      * @return a map containing the commit ids grouped by contributor
      */
     public Map<String, Collection<String>> groupCommitIdsByContributors(String commitLog) {
-        return null;
+        Map<String, Collection<String>> result = new HashMap<>();
+
+        for (String line : commitLog.split("\\R")) {
+            if (line.startsWith("Commit ")) {
+                String[] parts = line.split(" by ", 2);
+
+                String id = parts[0].substring("Commit ".length()).trim();
+                String username = parts[1].split(" \\(Parent:", 2)[0].trim();
+
+                result.computeIfAbsent(username, k -> new ArrayList<>()).add(id);
+            }
+        }
+
+        return result;
     }
 }
